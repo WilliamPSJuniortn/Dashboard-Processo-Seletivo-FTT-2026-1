@@ -1,0 +1,24 @@
+{
+  "name": "ftt-seletivo-2026",
+  "version": "1.0.0",
+  "description": "Dashboard interativo - Processo Seletivo 2026/1 da Fábrica de Tecnologias Turing",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "build": "echo 'Este é um projeto estático. Nenhuma build necessária.'",
+    "start": "npm run dev"
+  },
+  "keywords": [
+    "ftt",
+    "processo-seletivo",
+    "dashboard",
+    "classificação",
+    "candidatos"
+  ],
+  "author": "Fábrica de Tecnologias Turing",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SEU_USUARIO/ftt-seletivo-2026.git"
+  }
+}

@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTT 2026/1 — Processo Seletivo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c1: #1a6e3c;
+      --c2: #4caf50;
+      --c3: #f9c74f;
+      --c4: #f77f00;
+      --c5: #d62828;
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --text: #e8eaf6;
+      --muted: #8892b0;
+      --accent: #6c63ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0d1b2a 0%, #1a1d27 50%, #0d1b2a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .header-logo {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+    .header-info h1 { font-size: 1.5rem; font-weight: 700; }
+    .header-info p { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+    .header-badge {
+      margin-left: auto;
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.4);
+      color: #a78bfa;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main { max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+    .stat-card .num {
+      font-size: 2.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-card .label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ── LEVEL CARDS ── */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .level-card {
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border: 2px solid transparent;
+    }
+    .level-card:hover, .level-card.active {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      border-color: rgba(255,255,255,0.3);
+    }
+    .level-card.l1 { background: linear-gradient(135deg, #0d3b1e, #1a6e3c); }
+    .level-card.l2 { background: linear-gradient(135deg, #1a3a1a, #2d7a2d); }
+    .level-card.l3 { background: linear-gradient(135deg, #3a3000, #7a6a00); }
+    .level-card.l4 { background: linear-gradient(135deg, #3a1a00, #7a4000); }
+    .level-card.l5 { background: linear-gradient(135deg, #3a0000, #7a0000); }
+    .level-card .badge {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 800;
+      margin: 0 auto 8px;
+      color: #fff;
+    }
+    .l1 .badge { background: var(--c1); }
+    .l2 .badge { background: var(--c2); }
+    .l3 .badge { background: #b8960a; }
+    .l4 .badge { background: var(--c4); }
+    .l5 .badge { background: var(--c5); }
+    .level-card .count { font-size: 1.8rem; font-weight: 800; }
+    .level-card .title { font-size: 0.72rem; color: rgba(255,255,255,0.7); margin-top: 2px; }
+
+    /* ── CHARTS ROW ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .chart-card h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .chart-container { position: relative; height: 220px; }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .filters-bar label { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .filters-bar select, .filters-bar input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .filters-bar select:focus, .filters-bar input:focus {
+      border-color: var(--accent);
+    }
+    .search-wrap { flex: 1; min-width: 200px; }
+    .search-wrap input { width: 100%; }
+    .btn-reset {
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.4);
+      color: #a78bfa;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .btn-reset:hover { background: rgba(108,99,255,0.3); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .table-header h2 { font-size: 1rem; font-weight: 600; }
+    .table-count { font-size: 0.8rem; color: var(--muted); }
+    
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    thead th:hover { color: var(--text); }
+    thead th .sort-icon { margin-left: 4px; opacity: 0.5; }
+    thead th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(46,50,80,0.5);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+    tbody tr:hover { background: rgba(108,99,255,0.05); }
+    tbody tr:last-child { border-bottom: none; }
+
+    td { padding: 12px 16px; font-size: 0.85rem; vertical-align: middle; }
+
+    .badge-level {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #fff;
+    }
+    .bl1 { background: var(--c1); }
+    .bl2 { background: var(--c2); color: #000; }
+    .bl3 { background: #b8960a; }
+    .bl4 { background: var(--c4); }
+    .bl5 { background: var(--c5); }
+
+    .name-cell { font-weight: 500; }
+    .course-cell { color: var(--muted); font-size: 0.8rem; }
+
+    .link-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: transform 0.15s;
+      margin-right: 4px;
+    }
+    .link-icon:hover { transform: scale(1.15); }
+    .link-gh { background: rgba(255,255,255,0.1); color: #fff; }
+    .link-pf { background: rgba(108,99,255,0.2); color: #a78bfa; }
+    .link-li { background: rgba(0,119,181,0.2); color: #5ba3c9; }
+    .link-none { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.2); cursor: default; }
+
+    .tech-pill {
+      display: inline-block;
+      background: rgba(108,99,255,0.12);
+      border: 1px solid rgba(108,99,255,0.25);
+      color: #a78bfa;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      margin: 2px;
+    }
+    .tech-more {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin: 2px;
+    }
+
+    .score-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+    }
+    .score-num { font-size: 0.75rem; color: var(--muted); min-width: 28px; text-align: right; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-level-badge {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 800;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .modal h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+    .modal .sub { color: var(--muted); font-size: 0.875rem; margin-bottom: 20px; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .modal-item { background: var(--surface2); border-radius: 10px; padding: 12px; }
+    .modal-item .mi-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .modal-item .mi-value { font-size: 0.9rem; font-weight: 500; }
+    .modal-links { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .modal-link-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .modal-link-btn:hover { opacity: 0.8; }
+    .mlb-gh { background: rgba(255,255,255,0.1); color: #fff; }
+    .mlb-pf { background: rgba(108,99,255,0.2); color: #a78bfa; border: 1px solid rgba(108,99,255,0.3); }
+    .mlb-li { background: rgba(0,119,181,0.2); color: #5ba3c9; border: 1px solid rgba(0,119,181,0.3); }
+    .modal-section-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; font-weight: 600; }
+    .modal-techs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .modal-detail { background: var(--surface2); border-radius: 10px; padding: 12px; font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── PAGINATION ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .page-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .page-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .levels-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .levels-grid { grid-template-columns: repeat(2, 1fr); }
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">FTT</div>
+  <div class="header-info">
+    <h1>Fábrica de Tecnologias Turing</h1>
+    <p>Processo Seletivo 2026/1 — Classificação de Candidatos</p>
+  </div>
+  <div class="header-badge">118 candidatos</div>
+</header>
+
+<main>
+
+  <!-- STAT CARDS -->
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <!-- LEVEL CARDS -->
+  <div class="levels-grid" id="levelsGrid"></div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Distribuição por Nível</h3>
+      <div class="chart-container"><canvas id="chartNivel"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Distribuição por Curso</h3>
+      <div class="chart-container"><canvas id="chartCurso"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Presença Digital</h3>
+      <div class="chart-container"><canvas id="chartPresenca"></canvas></div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-bar">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="🔍  Buscar por nome..." />
+    </div>
+    <div>
+      <label>Nível</label><br/>
+      <select id="filterNivel">
+        <option value="">Todos</option>
+        <option value="1">1 — Muito Experiente</option>
+        <option value="2">2 — Experiente</option>
+        <option value="3">3 — Intermediário</option>
+        <option value="4">4 — Iniciante c/ Presença</option>
+        <option value="5">5 — Sem Experiência</option>
+      </select>
+    </div>
+    <div>
+      <label>Curso</label><br/>
+      <select id="filterCurso">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div>
+      <label>Período</label><br/>
+      <select id="filterPeriodo">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div>
+      <label>GitHub</label><br/>
+      <select id="filterGithub">
+        <option value="">Todos</option>
+        <option value="sim">Com GitHub</option>
+        <option value="nao">Sem GitHub</option>
+      </select>
+    </div>
+    <button class="btn-reset" onclick="resetFilters()">Limpar filtros</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <h2>Lista de Candidatos</h2>
+      <span class="table-count" id="tableCount"></span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('classificacao')">Nível <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('nome')">Nome <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('curso')">Curso <span class="sort-icon">↕</span></th>
+            <th onclick="sortBy('periodo')">Período <span class="sort-icon">↕</span></th>
+            <th>Links</th>
+            <th onclick="sortBy('github_repos_content')">Repos <span class="sort-icon">↕</span></th>
+            <th>Tecnologias</th>
+            <th onclick="sortBy('score')">Score <span class="sort-icon">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<footer>
+  FTT — Fábrica de Tecnologias Turing &nbsp;|&nbsp; Processo Seletivo 2026/1 &nbsp;|&nbsp;
+  Classificação gerada automaticamente com base em GitHub, portfólio e LinkedIn
+</footer>
+
+<script>
+// ── DATA ──
+let ALL_STUDENTS = [];
+let filtered = [];
+let sortField = 'classificacao';
+let sortDir = 1;
+let currentPage = 1;
+const PAGE_SIZE = 20;
+
+const LEVEL_LABELS = {
+  1: 'Muito Experiente',
+  2: 'Experiente',
+  3: 'Intermediário',
+  4: 'Iniciante c/ Presença',
+  5: 'Sem Experiência'
+};
+const LEVEL_COLORS = {
+  1: '#1a6e3c', 2: '#4caf50', 3: '#b8960a', 4: '#f77f00', 5: '#d62828'
+};
+
+// ── LOAD ──
+fetch('alunos.json')
+  .then(r => r.json())
+  .then(data => {
+    ALL_STUDENTS = data;
+    init();
+  });
+
+function init() {
+  buildStats();
+  buildLevelCards();
+  buildCharts();
+  buildFilters();
+  applyFilters();
+}
+
+// ── STATS ──
+function buildStats() {
+  const total = ALL_STUDENTS.length;
+  const comGH = ALL_STUDENTS.filter(a => a.github).length;
+  const comPF = ALL_STUDENTS.filter(a => a.portfolio && !a.portfolio.includes('github.com')).length;
+  const comLI = ALL_STUDENTS.filter(a => a.linkedin).length;
+  const comNB = ALL_STUDENTS.filter(a => a.tem_notebook && a.tem_notebook.toLowerCase().includes('sim')).length;
+  const ftt = ALL_STUDENTS.filter(a => a.participou_ftt).length;
+
+  const cards = [
+    { num: total, label: 'Total de Candidatos' },
+    { num: comGH, label: 'Com GitHub' },
+    { num: comPF, label: 'Com Portfólio' },
+    { num: comLI, label: 'Com LinkedIn' },
+    { num: comNB, label: 'Têm Notebook' },
+    { num: ftt, label: 'Ex-membros FTT' },
+  ];
+
+  document.getElementById('statsGrid').innerHTML = cards.map(c => `
+    <div class="stat-card">
+      <div class="num">${c.num}</div>
+      <div class="label">${c.label}</div>
+    </div>
+  `).join('');
+}
+
+// ── LEVEL CARDS ──
+function buildLevelCards() {
+  const counts = {};
+  ALL_STUDENTS.forEach(a => { counts[a.classificacao] = (counts[a.classificacao] || 0) + 1; });
+  
+  document.getElementById('levelsGrid').innerHTML = [1,2,3,4,5].map(n => `
+    <div class="level-card l${n}" onclick="filterByLevel(${n})" id="lcard${n}">
+      <div class="badge">${n}</div>
+      <div class="count">${counts[n] || 0}</div>
+      <div class="title">${LEVEL_LABELS[n]}</div>
+    </div>
+  `).join('');
+}
+
+function filterByLevel(n) {
+  const sel = document.getElementById('filterNivel');
+  if (sel.value == n) {
+    sel.value = '';
+  } else {
+    sel.value = n;
+  }
+  applyFilters();
+  updateLevelCardActive();
+}
+
+function updateLevelCardActive() {
+  const val = document.getElementById('filterNivel').value;
+  [1,2,3,4,5].forEach(n => {
+    document.getElementById('lcard'+n)?.classList.toggle('active', val == n);
+  });
+}
+
+// ── CHARTS ──
+let chartNivel, chartCurso, chartPresenca;
+
+function buildCharts() {
+  // Nível
+  const nivelCounts = [1,2,3,4,5].map(n => ALL_STUDENTS.filter(a => a.classificacao === n).length);
+  chartNivel = new Chart(document.getElementById('chartNivel'), {
+    type: 'doughnut',
+    data: {
+      labels: ['1 - Muito Exp.', '2 - Experiente', '3 - Intermediário', '4 - Iniciante', '5 - Sem Exp.'],
+      datasets: [{ data: nivelCounts, backgroundColor: ['#1a6e3c','#4caf50','#b8960a','#f77f00','#d62828'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8892b0', font: { size: 11 }, boxWidth: 12, padding: 8 } }
+      }
+    }
+  });
+
+  // Curso
+  const cursoCounts = {};
+  ALL_STUDENTS.forEach(a => {
+    const c = (a.curso || 'Outro').replace('Análise e Desenvolvimento de Sistemas', 'ADS').replace('Engenharia de Software', 'Eng. Software').replace('Sistemas de Informação', 'SI');
+    cursoCounts[c] = (cursoCounts[c] || 0) + 1;
+  });
+  const cursoLabels = Object.keys(cursoCounts).sort((a,b) => cursoCounts[b]-cursoCounts[a]);
+  const cursoData = cursoLabels.map(c => cursoCounts[c]);
+  const barColors = ['#6c63ff','#a78bfa','#818cf8','#c4b5fd','#ddd6fe','#ede9fe'];
+  chartCurso = new Chart(document.getElementById('chartCurso'), {
+    type: 'bar',
+    data: {
+      labels: cursoLabels,
+      datasets: [{ data: cursoData, backgroundColor: barColors.slice(0, cursoLabels.length), borderRadius: 6, borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8892b0' } },
+        y: { grid: { display: false }, ticks: { color: '#8892b0', font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Presença digital
+  const comTodos = ALL_STUDENTS.filter(a => a.github && a.linkedin && a.portfolio).length;
+  const comGHeLI = ALL_STUDENTS.filter(a => a.github && a.linkedin && !a.portfolio).length;
+  const soGH = ALL_STUDENTS.filter(a => a.github && !a.linkedin && !a.portfolio).length;
+  const soLI = ALL_STUDENTS.filter(a => !a.github && a.linkedin && !a.portfolio).length;
+  const nenhum = ALL_STUDENTS.filter(a => !a.github && !a.linkedin && !a.portfolio).length;
+  const outros = ALL_STUDENTS.length - comTodos - comGHeLI - soGH - soLI - nenhum;
+
+  chartPresenca = new Chart(document.getElementById('chartPresenca'), {
+    type: 'doughnut',
+    data: {
+      labels: ['GitHub + LinkedIn + Portfólio', 'GitHub + LinkedIn', 'Só GitHub', 'Só LinkedIn', 'Nenhum', 'Outros'],
+      datasets: [{ data: [comTodos, comGHeLI, soGH, soLI, nenhum, outros], backgroundColor: ['#6c63ff','#a78bfa','#4caf50','#5ba3c9','#d62828','#8892b0'], borderWidth: 0 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8892b0', font: { size: 10 }, boxWidth: 10, padding: 6 } }
+      }
+    }
+  });
+}
+
+// ── FILTERS ──
+function buildFilters() {
+  const cursos = [...new Set(ALL_STUDENTS.map(a => a.curso).filter(Boolean))].sort();
+  const periodos = [...new Set(ALL_STUDENTS.map(a => a.periodo).filter(Boolean))].sort((a,b) => {
+    const na = parseInt(a); const nb = parseInt(b);
+    return na - nb;
+  });
+
+  const selCurso = document.getElementById('filterCurso');
+  cursos.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    selCurso.appendChild(opt);
+  });
+
+  const selPeriodo = document.getElementById('filterPeriodo');
+  periodos.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p; opt.textContent = p;
+    selPeriodo.appendChild(opt);
+  });
+
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; applyFilters(); });
+  document.getElementById('filterNivel').addEventListener('change', () => { currentPage = 1; applyFilters(); updateLevelCardActive(); });
+  document.getElementById('filterCurso').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+  document.getElementById('filterPeriodo').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+  document.getElementById('filterGithub').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+}
+
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterNivel').value = '';
+  document.getElementById('filterCurso').value = '';
+  document.getElementById('filterPeriodo').value = '';
+  document.getElementById('filterGithub').value = '';
+  currentPage = 1;
+  applyFilters();
+  updateLevelCardActive();
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const nivel = document.getElementById('filterNivel').value;
+  const curso = document.getElementById('filterCurso').value;
+  const periodo = document.getElementById('filterPeriodo').value;
+  const github = document.getElementById('filterGithub').value;
+
+  filtered = ALL_STUDENTS.filter(a => {
+    if (search && !a.nome.toLowerCase().includes(search)) return false;
+    if (nivel && a.classificacao != nivel) return false;
+    if (curso && a.curso !== curso) return false;
+    if (periodo && a.periodo !== periodo) return false;
+    if (github === 'sim' && !a.github) return false;
+    if (github === 'nao' && a.github) return false;
+    return true;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    let va = a[sortField], vb = b[sortField];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return -sortDir;
+    if (va > vb) return sortDir;
+    return 0;
+  });
+
+  renderTable();
+  renderPagination();
+}
+
+// ── SORT ──
+function sortBy(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = 1; }
+  
+  document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+  event.currentTarget.classList.add('sorted');
+  
+  applyFilters();
+}
+
+// ── TABLE ──
+function renderTable() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filtered.slice(start, start + PAGE_SIZE);
+  const maxScore = Math.max(...ALL_STUDENTS.map(a => a.score), 1);
+
+  document.getElementById('tableCount').textContent = `${filtered.length} candidato${filtered.length !== 1 ? 's' : ''}`;
+
+  document.getElementById('tableBody').innerHTML = page.map(a => {
+    const techs = (a.tecnologias || '').split(';').map(t => t.trim()).filter(t => t && !t.toLowerCase().includes('nunca'));
+    const techHtml = techs.slice(0, 3).map(t => `<span class="tech-pill">${t}</span>`).join('') +
+      (techs.length > 3 ? `<span class="tech-more">+${techs.length - 3}</span>` : '');
+
+    const ghLink = a.github
+      ? `<a href="${a.github}" target="_blank" class="link-icon link-gh" title="GitHub">GH</a>`
+      : `<span class="link-icon link-none" title="Sem GitHub">GH</span>`;
+    const pfLink = a.portfolio && !['n','não possuo','nao possuo'].includes((a.portfolio||'').trim().toLowerCase())
+      ? `<a href="${a.portfolio}" target="_blank" class="link-icon link-pf" title="Portfólio">PF</a>`
+      : `<span class="link-icon link-none" title="Sem Portfólio">PF</span>`;
+    const liLink = a.linkedin
+      ? `<a href="${a.linkedin}" target="_blank" class="link-icon link-li" title="LinkedIn">LI</a>`
+      : `<span class="link-icon link-none" title="Sem LinkedIn">LI</span>`;
+
+    const pct = Math.round((a.score / maxScore) * 100);
+
+    return `
+      <tr onclick="openModal(${a.id})">
+        <td><span class="badge-level bl${a.classificacao}">${a.classificacao}</span></td>
+        <td>
+          <div class="name-cell">${a.nome}</div>
+          ${a.participou_ftt ? '<div style="font-size:0.7rem;color:#a78bfa;margin-top:2px;">★ Ex-membro FTT</div>' : ''}
+        </td>
+        <td class="course-cell">${(a.curso||'').replace('Análise e Desenvolvimento de Sistemas','ADS').replace('Engenharia de Software','Eng. Software')}</td>
+        <td style="text-align:center;color:var(--muted)">${a.periodo||''}</td>
+        <td>${ghLink}${pfLink}${liLink}</td>
+        <td style="text-align:center;color:${a.github_repos_content > 0 ? 'var(--text)' : 'var(--muted)'}">
+          ${a.github_repos_content > 0 ? a.github_repos_content : '—'}
+        </td>
+        <td>${techHtml || '<span style="color:var(--muted);font-size:0.75rem">—</span>'}</td>
+        <td>
+          <div class="score-bar-wrap">
+            <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+            <div class="score-num">${a.score}</div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ── PAGINATION ──
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PAGE_SIZE);
+  if (total <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || (i >= currentPage - 2 && i <= currentPage + 2)) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (i === currentPage - 3 || i === currentPage + 3) {
+      html += `<span style="color:var(--muted);padding:0 4px">…</span>`;
+    }
+  }
+  
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+function goPage(n) {
+  const total = Math.ceil(filtered.length / PAGE_SIZE);
+  if (n < 1 || n > total) return;
+  currentPage = n;
+  renderTable();
+  renderPagination();
+  document.querySelector('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── MODAL ──
+function openModal(id) {
+  const a = ALL_STUDENTS.find(s => s.id === id);
+  if (!a) return;
+
+  const techs = (a.tecnologias || '').split(';').map(t => t.trim()).filter(t => t && !t.toLowerCase().includes('nunca'));
+  const areas = (a.areas_interesse || '').split(';').map(t => t.trim()).filter(Boolean);
+
+  const ghLink = a.github ? `<a href="${a.github}" target="_blank" class="modal-link-btn mlb-gh">🐙 GitHub (${a.github_repos_content} repos)</a>` : '';
+  const pfLink = a.portfolio && !['n','não possuo','nao possuo'].includes((a.portfolio||'').trim().toLowerCase())
+    ? `<a href="${a.portfolio}" target="_blank" class="modal-link-btn mlb-pf">🌐 Portfólio</a>` : '';
+  const liLink = a.linkedin ? `<a href="${a.linkedin}" target="_blank" class="modal-link-btn mlb-li">💼 LinkedIn</a>` : '';
+
+  const levelColor = LEVEL_COLORS[a.classificacao];
+
+  document.getElementById('modalContent').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-level-badge" style="background:${levelColor}">${a.classificacao}</div>
+    <h2>${a.nome}</h2>
+    <div class="sub">${LEVEL_LABELS[a.classificacao]} &nbsp;·&nbsp; Score: ${a.score}</div>
+
+    <div class="modal-grid">
+      <div class="modal-item">
+        <div class="mi-label">Curso</div>
+        <div class="mi-value">${a.curso || '—'}</div>
+      </div>
+      <div class="modal-item">
+        <div class="mi-label">Período</div>
+        <div class="mi-value">${a.periodo || '—'}</div>
+      </div>
+      <div class="modal-item">
+        <div class="mi-label">Campus</div>
+        <div class="mi-value">${a.campus || '—'}</div>
+      </div>
+      <div class="modal-item">
+        <div class="mi-label">Autoavaliação</div>
+        <div class="mi-value">${'★'.repeat(a.autoavaliacao)}${'☆'.repeat(5-a.autoavaliacao)} (${a.autoavaliacao}/5)</div>
+      </div>
+      <div class="modal-item">
+        <div class="mi-label">Repos c/ Conteúdo</div>
+        <div class="mi-value">${a.github_repos_content > 0 ? a.github_repos_content : '—'}</div>
+      </div>
+      <div class="modal-item">
+        <div class="mi-label">Ex-membro FTT</div>
+        <div class="mi-value">${a.participou_ftt ? '✅ Sim' : '❌ Não'}</div>
+      </div>
+    </div>
+
+    ${(ghLink || pfLink || liLink) ? `
+      <div class="modal-section-title">Links</div>
+      <div class="modal-links">${ghLink}${pfLink}${liLink}</div>
+    ` : ''}
+
+    ${techs.length > 0 ? `
+      <div class="modal-section-title">Tecnologias</div>
+      <div class="modal-techs">${techs.map(t => `<span class="tech-pill">${t}</span>`).join('')}</div>
+    ` : ''}
+
+    ${areas.length > 0 ? `
+      <div class="modal-section-title">Áreas de Interesse</div>
+      <div class="modal-techs">${areas.map(t => `<span class="tech-pill" style="background:rgba(0,119,181,0.15);border-color:rgba(0,119,181,0.3);color:#5ba3c9">${t}</span>`).join('')}</div>
+    ` : ''}
+
+    <div class="modal-section-title">Critérios de Classificação</div>
+    <div class="modal-detail">${a.detalhes || '—'}</div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

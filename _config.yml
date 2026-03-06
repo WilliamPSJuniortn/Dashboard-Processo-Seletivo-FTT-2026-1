@@ -1,0 +1,19 @@
+# GitHub Pages Configuration
+title: FTT 2026/1 — Processo Seletivo
+description: Dashboard interativo de classificação de candidatos
+url: "https://seu-usuario.github.io/ftt-seletivo-2026"
+baseurl: "/ftt-seletivo-2026"
+
+# Build settings
+markdown: kramdown
+theme: null
+plugins: []
+
+# Exclude files
+exclude:
+  - README.md
+  - PUBLICACAO.md
+  - package.json
+  - vercel.json
+  - netlify.toml
+  - .gitignore
